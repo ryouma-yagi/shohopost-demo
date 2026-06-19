@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>処方ポスト 受信箱（デモ）</title>
+<style>
+  :root{
+    --paper:#faf9f5; --surface:#ffffff; --sumi:#26241f; --muted:#6b6760;
+    --line:#e8e4dc; --terracotta:#bc5440; --terracotta-soft:#f6ece8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--sumi);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;padding:0 0 40px}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px}
+  .demobar{background:#26241f;color:#fff;text-align:center;font-size:12.5px;padding:7px 12px;letter-spacing:.03em}
+  .demobar b{color:#ffd9cf}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .post{width:30px;height:30px;border-radius:7px;background:var(--terracotta);position:relative;flex:none}
+  .post:before{content:"";position:absolute;left:6px;right:6px;top:8px;height:9px;background:#fff;border-radius:2px}
+  h1{font-size:21px;font-weight:600;letter-spacing:.04em}
+  .badge{font-size:11px;font-weight:700;color:#fff;background:var(--terracotta);border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+  .sub{font-size:12.5px;color:var(--muted);margin:2px 0 16px}
+  .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .seg{display:flex;background:#efece4;border-radius:9px;padding:3px}
+  .seg button{border:0;background:transparent;font:inherit;font-size:13px;padding:6px 14px;border-radius:7px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:var(--surface);color:var(--sumi);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .btn{border:1px solid var(--line);background:var(--surface);font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;cursor:pointer;color:var(--sumi)}
+  .btn.primary{background:var(--terracotta);border-color:var(--terracotta);color:#fff;font-weight:600}
+  .spacer{flex:1}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;
+    display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(38,36,31,.05)}
+  .card.done{opacity:.62}
+  .card .main{flex:1;min-width:0}
+  .card .title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .meta{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--terracotta-soft);color:var(--terracotta);margin-right:7px}
+  .pill.gray{background:#efece4;color:var(--muted)}
+  .card .right{display:flex;align-items:center;gap:8px;flex:none}
+  .open{font-size:13px;color:var(--terracotta);text-decoration:none;font-weight:600;white-space:nowrap;cursor:pointer;background:none;border:0}
+  select{font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--sumi)}
+  .empty{text-align:center;color:var(--muted);padding:48px 0;font-size:14px}
+  .cta{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+  .cta p{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.6}
+  .cta a{display:inline-block;background:var(--terracotta);color:#fff;font-weight:600;font-size:13.5px;text-decoration:none;padding:9px 18px;border-radius:8px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--sumi);color:#fff;
+    font-size:13px;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="demobar">これは <b>デモ画面</b> です（サンプルデータ・実際の患者情報は含みません／Googleへの接続も不要）</div>
+<div class="wrap">
+  <div class="top"><div class="post"></div><h1>処方ポスト 受信箱</h1><span class="badge">DEMO</span></div>
+  <div class="sub">届いたeFAXが自動でここに並びます（本番では、あなたのGoogleアカウント内だけで動きます）</div>
+
+  <div class="bar">
+    <div class="seg">
+      <button id="f-todo" class="on" onclick="setFilter('todo')">未処理 <span id="c-todo"></span></button>
+      <button id="f-all" onclick="setFilter('all')">すべて</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn primary" id="import" onclick="importNow()">今すぐ取り込み</button>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="cta">
+    <p>このデモは操作感をお試しいただくものです。<br>実際の運用（国内保管・監査ログ・自動印刷・複数店舗・サポート付き）をご希望の薬局さまへ、ホスト版をご用意しています。</p>
+    <a href="#" id="ctaLink">導入・相談はこちら</a>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── サンプルデータ（架空・PIIなし）─────────────────────────────
+  var DATA = [
+    { id:1, date:'6/18 09:21', fax:'0312345678', title:'2件のPDF/画像', status:'未処理' },
+    { id:2, date:'6/18 08:50', fax:'',           title:'1件のPDF/画像', status:'未処理' },
+    { id:3, date:'6/17 18:02', fax:'0667778899', title:'1件のPDF/画像', status:'未処理' },
+    { id:4, date:'6/17 15:34', fax:'0312345678', title:'3件のPDF/画像', status:'対応済' },
+    { id:5, date:'6/17 11:10', fax:'0454561234', title:'1件のPDF/画像', status:'対応済' }
+  ];
+  var FILTER='todo', nextId=6;
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2400);}
+  function setFilter(f){FILTER=f;document.getElementById('f-todo').classList.toggle('on',f==='todo');document.getElementById('f-all').classList.toggle('on',f==='all');render();}
+
+  function changeStatus(id,sel){var d=DATA.filter(function(x){return x.id===id;})[0];if(d)d.status=sel.value;render();}
+  function openDemo(){toast('デモのため、PDFは開きません');}
+
+  function importNow(){
+    var b=document.getElementById('import');b.disabled=true;b.textContent='取り込み中…';
+    setTimeout(function(){
+      DATA.unshift({id:nextId++, date:'たった今', fax:'0398761234', title:'1件のPDF/画像', status:'未処理'});
+      b.disabled=false;b.textContent='今すぐ取り込み';toast('1件 取り込みました（デモ）');render();
+    }, 700);
+  }
+
+  function render(){
+    var todo=DATA.filter(function(d){return d.status!=='対応済';});
+    document.getElementById('c-todo').textContent=todo.length?('('+todo.length+')'):'';
+    var rows = FILTER==='todo' ? todo : DATA;
+    var el=document.getElementById('list');
+    if(!rows.length){el.innerHTML='<div class="empty">未処理の処方箋はありません 🎉</div>';return;}
+    var html='';
+    for(var i=0;i<rows.length;i++){
+      var d=rows[i], done=d.status==='対応済';
+      var pill = d.fax ? '<span class="pill">FAX '+esc(d.fax)+'</span>' : '<span class="pill gray">送信元不明</span>';
+      html+='<div class="card'+(done?' done':'')+'">'
+        + '<div class="main"><div class="title">'+pill+esc(d.title)+'</div>'
+        + '<div class="meta">'+esc(d.date)+'・→ Gmail</div></div>'
+        + '<div class="right"><button class="open" onclick="openDemo()">開く</button>'
+        + '<select onchange="changeStatus('+d.id+',this)">'
+        + '<option value="未処理"'+(done?'':' selected')+'>未処理</option>'
+        + '<option value="対応済"'+(done?' selected':'')+'>対応済</option>'
+        + '</select></div></div>';
+    }
+    el.innerHTML=html;
+  }
+  render();
+</script>
+</body>
+</html>
